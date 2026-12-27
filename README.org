@@ -1,28 +1,22 @@
-#+title: leaf-tree.el
-#+author: Naoya Yamashita
-#+date: 2020-03-20
+#+author: conao3
 
-[[https://github.com/conao3/leaf-tree.el][https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/leaf-tree.el.png]]
-[[https://github.com/conao3/leaf-tree.el/blob/master/LICENSE][https://img.shields.io/github/license/conao3/leaf-tree.el.svg?style=flat-square]]
-[[https://github.com/conao3/leaf-tree.el/releases][https://img.shields.io/github/tag/conao3/leaf-tree.el.svg?style=flat-square]]
-[[https://github.com/conao3/leaf-tree.el/actions][https://github.com/conao3/leaf-tree.el/workflows/Main%20workflow/badge.svg]]
+#+html: <p align="center"><img src="https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/leaf-tree.el.png" alt="leaf-tree.el"></p>
 
-An interactive sidebar for navigating [[https://github.com/conao3/leaf.el][leaf.el]] configurations in your Emacs init file.
+#+html: <p align="center"><a href="https://github.com/conao3/leaf-tree.el/actions/workflows/test.yml"><img src="https://github.com/conao3/leaf-tree.el/actions/workflows/test.yml/badge.svg?branch=master" alt="CI"></a> <a href="https://github.com/conao3/leaf-tree.el/releases"><img src="https://img.shields.io/github/v/tag/conao3/leaf-tree.el" alt="Latest tag"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/leaf-tree.el" alt="License"></a></p>
 
-[[https://raw.githubusercontent.com/conao3/files/master/blob/leaf-tree.el/leaf-tree.gif]]
+#+html: <p align="center"><a href="#quick-start">Quick start</a> | <a href="#commands-and-keybindings">Commands and keybindings</a> | <a href="#options">Options</a> | <a href="#license">License</a></p>
 
-* Overview
+#+html: <h1>leaf-tree.el</h1>
 
-leaf-tree provides a tree-view sidebar that displays all your =leaf= declarations, making it easy to navigate and manage package configurations in large init files. Built on top of [[https://github.com/bmag/imenu-list][imenu-list]], it offers a familiar interface for browsing hierarchical structures.
+Plain Imenu makes navigating dozens of ~leaf~ declarations in a large ~init.el~ slow. ~leaf-tree~ builds an interactive tree sidebar of all ~(leaf NAME ...)~ forms on top of ~imenu-list~, giving you quick folding, previews, and direct jumps to any block.
 
-* Requirements
+#+html: <p align="center"><img src="https://raw.githubusercontent.com/conao3/files/master/blob/leaf-tree.el/leaf-tree.gif" alt="leaf-tree demo"></p>
 
-- Emacs 25.1 or later
-- [[https://github.com/bmag/imenu-list][imenu-list]] 0.9 or later
+* Quick start
 
-* Installation
+~leaf-tree~ requires Emacs 25.1 or later and ~imenu-list~ 0.9+, and is available on MELPA.
 
-** Using leaf.el
+Install with ~leaf~:
 
 #+begin_src emacs-lisp
 (leaf leaf-tree
@@ -31,77 +25,49 @@ leaf-tree provides a tree-view sidebar that displays all your =leaf= declaration
            (imenu-list-position . 'left)))
 #+end_src
 
-** Using package.el
+Or install with ~package-install~:
 
 #+begin_src emacs-lisp
-(package-install 'leaf-tree)
+M-x package-install RET leaf-tree RET
 #+end_src
 
-** Using straight.el
+Or with ~straight.el~:
 
 #+begin_src emacs-lisp
 (straight-use-package 'leaf-tree)
 #+end_src
 
-* Usage
+Open ~init.el~ and run ~M-x leaf-tree-mode~ to display the sidebar, or run ~M-x leaf-tree-find~ to jump straight to a ~leaf~ form by name.
 
-To activate the sidebar, run:
+* Commands and keybindings
 
-#+begin_example
-M-x leaf-tree-mode
-#+end_example
+** Commands
 
-The sidebar displays a hierarchy of =leaf= declarations in your current buffer.
-Click or press =RET= to jump to a definition, or press =SPC= to show it while
-keeping focus in the sidebar. Use =TAB= to fold or unfold a group. Activating
-the top-level =leaf-tree= heading toggles the whole tree; if there are no
-declarations, activating it does nothing.
+| Command          | Description                                                                        |
+|------------------+------------------------------------------------------------------------------------|
+| ~leaf-tree-mode~ | Toggle the ~leaf-tree~ sidebar; disabling restores the previous Imenu setup        |
+| ~leaf-tree-find~ | Jump to a ~leaf~ form by name even when the sidebar is closed (shows duplicates)   |
 
-Press =/= in the sidebar or run =M-x leaf-tree-find= from an Emacs Lisp buffer
-to find a declaration by name. Candidates include the enclosing leaf names
-and line and column numbers, so repeated names are distinguishable. The
-command also works without opening the sidebar.
+When duplicate ~leaf~ names exist, ~leaf-tree-find~ displays enclosing groups along with line and column numbers so you can pick the exact form.
 
-Press =q= in the sidebar or run =M-x leaf-tree-mode= again from the source
-buffer to restore its usual Imenu index. If another source is still using
-leaf-tree, the sidebar stays open.
+** Sidebar keybindings
 
-* Configuration
+| Key           | Action                                             |
+|---------------+----------------------------------------------------|
+| ~RET~ / click | Jump to the selected ~leaf~ declaration            |
+| ~SPC~         | Preview the declaration while keeping focus        |
+| ~TAB~         | Fold or unfold the current group                   |
+| ~/~           | Run ~leaf-tree-find~                               |
+| ~q~           | Close the sidebar                                  |
 
-| Variable                       | Description                                              | Default |
-|--------------------------------+----------------------------------------------------------+---------|
-| =leaf-tree-flat=               | Display leaf entries as a flat list instead of a tree    | =nil=   |
-| =leaf-tree-click-group-to-hide= | Toggle visibility of child entries when clicking a group | =nil=   |
+* Options
 
-Additional display options are inherited from imenu-list. See the [[https://github.com/bmag/imenu-list][imenu-list documentation]] for more customization options.
-
-* Contributing
-
-Contributions are welcome. Please feel free to submit issues and pull requests on [[https://github.com/conao3/leaf-tree.el][GitHub]].
-
-** Development Setup
-
-1. Install [[https://github.com/cask/cask][Cask]]:
-   #+begin_src shell
-   # macOS
-   brew install cask
-
-   # Manual installation
-   git clone https://github.com/cask/cask ~/.cask
-   export PATH="$HOME/.cask/bin:$PATH"
-   #+end_src
-
-2. Run lint and tests:
-   #+begin_src shell
-   make check
-   #+end_src
+| Option                          | Default | Description                                        |
+|---------------------------------+---------+----------------------------------------------------|
+| ~leaf-tree-flat~                | ~nil~   | Show ~leaf~ entries as a flat list instead of tree |
+| ~leaf-tree-click-group-to-hide~ | ~nil~   | Toggle group visibility when clicking a group row  |
+| ~leaf-tree-regexp~              | regexp  | Pattern used to match ~leaf~ declarations          |
 
 * License
 
-GPL-3.0. See [[https://github.com/conao3/leaf-tree.el/blob/master/LICENSE][LICENSE]] for details.
-
-Copyright (C) 2020 Naoya Yamashita
-
-* Author
-
-Naoya Yamashita ([[https://github.com/conao3][conao3]])
+Licensed under the GNU General Public License v3.0. See [[file:LICENSE][LICENSE]] for details.
